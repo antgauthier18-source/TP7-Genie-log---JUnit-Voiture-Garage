@@ -29,6 +29,11 @@ public class Voiture {
 	 * @throws IllegalStateException Si déjà dans un garage
 	 */
 	public void entreAuGarage(Garage g) throws IllegalStateException {
+		if(estDansUnGarage()){
+			throw new IllegalStateException("la voiture est déjà dans un garage");
+		}
+
+
 		// Et si la voiture est déjà dans un garage ?
 
 		Stationnement s = new Stationnement(this, g);
@@ -42,10 +47,15 @@ public class Voiture {
 	 * @throws IllegalStateException si la voiture n'est pas dans un garage
 	 */
 	public void sortDuGarage() throws IllegalStateException {
-		throw new UnsupportedOperationException("Pas encore implémenté");
-		// TODO: Implémenter cette méthode
+		if (!estDansUnGarage()){
+			throw new IllegalStateException("la voiture n'est pas dans un garage");
+		}
 		// Trouver le dernier stationnement de la voiture
+		Stationnement dernier = myStationnements.get(myStationnements.size() -1);
+		
+
 		// Terminer ce stationnement
+		dernier.terminer();
 	}
 
 	/**
@@ -54,8 +64,11 @@ public class Voiture {
 	 * @return l'ensemble des garages visités par cette voiture
 	 */
 	public Set<Garage> garagesVisites() {
-		// TODO: Implémenter cette méthode
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		Set<Garage> garages= new HashSet<>();
+		for(Stationnement s : myStationnements){
+			garages.add(s.getGarageVisite());
+		}
+		return garages;
 	}
 
 	/**
@@ -64,8 +77,11 @@ public class Voiture {
 	 * @return vrai si la voiture est dans un garage, faux sinon
 	 */
 	public boolean estDansUnGarage() {
-		// TODO: Implémenter cette méthode
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		if (myStationnements.isEmpty()){
+			return false;
+		}
+		Stationnement dernier = myStationnements.get(myStationnements.size() -1);
+		return dernier.estEnCours();
 		// Vrai si il y a des stationnements et le dernier stationnement est en cours
 	}
 
@@ -88,10 +104,17 @@ public class Voiture {
 	 */
 
 	public void imprimeStationnements(PrintStream out) {
-		// TODO: Implémenter cette méthode
-		throw new UnsupportedOperationException("Pas encore implémenté");
-		// Utiliser les méthodes toString() de Garage et Stationnement
-
+		// LinkedHashMap : on garde l'ordre de première visite des garages
+		Map<Garage, List<Stationnement>> parGarage = new LinkedHashMap<>();
+		for (Stationnement s : myStationnements) {
+			parGarage.computeIfAbsent(s.getGarageVisite(), g -> new LinkedList<>()).add(s);
+		}
+		for (Map.Entry<Garage, List<Stationnement>> e : parGarage.entrySet()) {
+			out.printf("%s:%n", e.getKey());
+			for (Stationnement s : e.getValue()) {
+				out.printf("\t\t%s%n", s);
+			}
+		}
 	}
 
 }
